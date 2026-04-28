@@ -1,0 +1,91 @@
+__include__: [
+  '../dataset/head_detection.yml',
+  '../runtime.yml',
+  '../base/dataloader.yml',
+  '../base/optimizer.yml',
+  '../base/dfine_hgnetv2.yml',
+  '../base/rtv4.yml'
+]
+
+output_dir: ./outputs/rtv4_hgnetv2_s_head
+
+num_classes: 1 # Head
+remap_mscoco_category: False
+
+RTv4:
+  backbone: HGNetv2
+
+HGNetv2:
+  name: 'B0'
+  return_idx: [1, 2, 3]
+  freeze_at: -1
+  freeze_norm: False
+  use_lab: True
+
+DFINETransformer:
+  num_layers: 3
+  eval_idx: -1
+
+HybridEncoder:
+  in_channels: [256, 512, 1024]
+  hidden_dim: 256
+  depth_mult: 0.34
+  expansion: 0.5
+
+# ── No teacher model (disable distillation) ──
+# To enable distillation, uncomment and set the paths below:
+# teacher_model:
+#   type: "DINOv3TeacherModel"
+#   dinov3_repo_path: /path/to/dinov3/
+#   dinov3_weights_path: /path/to/dinov3_vitb16_pretrain_lvd1689m.pth
+#   patch_size: 16
+#   mean: [0.485, 0.456, 0.406]
+#   std: [0.229, 0.224, 0.225]
+# HybridEncoder:
+#   distill_teacher_dim: 768
+
+# ── Remove distill from losses (no teacher) ──
+RTv4Criterion:
+  weight_dict: {loss_mal: 1, loss_bbox: 5, loss_giou: 2, loss_fgl: 0.15, loss_ddf: 1.5}
+  losses: ['mal', 'boxes', 'local']
+  gamma: 1.5
+
+# ── Optimizer ──
+optimizer:
+  type: AdamW
+  params:
+    -
+      params: '^(?=.*backbone)(?!.*norm|bn).*$'
+      lr: 0.0001
+    -
+      params: '^(?=.*backbone)(?=.*norm|bn).*$'
+      lr: 0.0001
+      weight_decay: 0.
+    -
+      params: '^(?=.*(?:encoder|decoder))(?=.*(?:norm|bn|bias)).*$'
+      weight_decay: 0.
+  lr: 0.0002
+  betas: [0.9, 0.999]
+  weight_decay: 0.0001
+
+# ── Schedule ──
+epoches: 150
+
+flat_epoch: 64
+no_aug_epoch: 12
+
+# ── Data augmentation schedule ──
+train_dataloader:
+  total_batch_size: 8
+  dataset:
+    transforms:
+      policy:
+        epoch: [4, 64, 138]
+  collate_fn:
+    mixup_epochs: [4, 64]
+    stop_epoch: 138
+    ema_restart_decay: 0.9999
+    base_size_repeat: 20
+
+val_dataloader:
+  total_batch_size: 8

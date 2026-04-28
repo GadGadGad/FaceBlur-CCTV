@@ -1,0 +1,19 @@
+# =============================================================================
+# RT-DETRv4 INFERENCE CONFIGURATION
+# =============================================================================
+
+# Inherits shared anonymization settings from head_common.yaml
+BASE_CONFIG: head_common.yaml
+
+# I/O Settings
+VIDEO_PATH: assets/demo_videos/youtube_demo.mp4     # Input video file
+OUTPUT_PATH: youtube_demo_rtdetrv4.mp4             # Output video with anonymization
+
+# Model Settings
+MODEL_FAMILY: "rtdetrv4"
+MODEL_CONFIG: "configs/rtv4/rtv4_hgnetv2_s_head.yml"
+MODEL_CHECKPOINT: "outputs/rtv4_hgnetv2_s_head/phase2_full/best_stg1.pth"
+MODEL_PATH: "" # Not used for RT-DETR
+
+NUM_CLASSES: 1                                    # Must match the trained model
+IMAGE_SIZE: 640                                   # Inference resolution

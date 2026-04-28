@@ -1,0 +1,38 @@
+# ==============================================================================
+# DEIMv2 High-Level Training Configuration for Custom Dataset
+# ==============================================================================
+
+# ── Dataset Settings ──
+TRAIN_IMG_DIR: /data/nhat.tang/faceblur/rf_dataset/train
+TRAIN_ANN_FILE: /data/nhat.tang/faceblur/rf_dataset/train/_annotations.coco.json
+
+VAL_IMG_DIR: /data/nhat.tang/faceblur/rf_dataset/valid
+VAL_ANN_FILE: /data/nhat.tang/faceblur/rf_dataset/valid/_annotations.coco.json
+
+# ── Model Settings ──
+MODEL_CONFIG: DEIMv2/configs/deimv2/deimv2_hgnetv2_s_head.yml
+NUM_CLASSES: 1
+OUTPUT_DIR_BASE: outputs/deimv2_hgnetv2_s_head
+
+# ── Phase 1: Freeze Backbone, Train Head Only ──
+PHASE1_EPOCHS: 30
+PHASE1_LR: 0.0004                                 # LR for head/encoder/decoder
+PHASE1_LR_BACKBONE: 0.0                           # backbone frozen → 0
+PHASE1_BATCH_SIZE: 8                              # total batch size
+
+# ── Phase 2: Unfreeze all, full fine-tune with lower LR ──
+PHASE2_EPOCHS: 120
+PHASE2_LR: 0.0002                                 # full model LR
+PHASE2_LR_BACKBONE: 0.00002                       # backbone LR (10x lower)
+PHASE2_BATCH_SIZE: 8                              # total batch size
+
+# General
+USE_AMP: true
+SEED: 42
+
+# Tuning (fine-tune from COCO checkpoint)
+TUNING_CHECKPOINT: weights/official/deimv2_hgnetv2_s_head.pth
+
+# Distributed
+NUM_GPUS: 1
+MASTER_PORT: 7778

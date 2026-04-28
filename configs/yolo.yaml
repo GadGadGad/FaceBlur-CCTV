@@ -1,0 +1,31 @@
+# ==========================================================
+#                      NO YOLO NO PARTY :'(
+# ==========================================================
+DATASET_YAML: yolo_dataset/data.yaml
+OUTPUT_DIR: outputs/yolo26s_head
+MODEL_SIZE: yolo26s.pt
+NUM_CLASSES: 1
+IMAGE_SIZE: 640
+BATCH_SIZE: 4
+GRAD_ACCUM: 1
+EPOCHS_PHASE1: 10
+EPOCHS_PHASE2: 90
+LR_HEAD: 0.01
+LR_FULL: 0.001
+WEIGHT_DECAY: 0.0005
+PATIENCE: 20
+USE_AMP: true
+FREEZE_LAYERS: 10
+AUG_CONFIG:
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 10.0
+  translate: 0.1
+  scale: 0.5
+  shear: 5.0
+  flipud: 0.0
+  fliplr: 0.5
+  mosaic: 1.0
+  mixup: 0.1
+  copy_paste: 0.1

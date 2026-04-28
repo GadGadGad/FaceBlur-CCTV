@@ -1,0 +1,63 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# SHARED DEFAULTS FOR ANONYMIZATION PIPELINES
+# ─────────────────────────────────────────────────────────────────────────────
+
+# --- Detection Settings ---
+CONF_THRES: 0.4                  # Minimum confidence score to consider a detection valid.
+
+# --- Anonymization Effect ---
+# Options: 
+#   - pixelate      : Standard blocky pixelation.
+#   - blur          : Gaussian blur.
+#   - pixelate_blur : Both effects applied sequentially.
+#   - none          : Just draw boxes (if DRAW_BOX is true).
+ANONYMIZATION_MODE: pixelate  
+
+# Shape of the anonymized area. Options: rect | ellipse
+ANONYMIZATION_SHAPE: ellipse  
+
+# Fine-tuning for the ellipse shape
+ELLIPSE_AXES_SCALE_X: 0.95       # Scale horizontal axis (percentage of box width)
+ELLIPSE_AXES_SCALE_Y: 1.00       # Scale vertical axis (percentage of box height)
+ELLIPSE_CENTER_Y_OFFSET: 0.00    # Shift center vertically (-1.0 to 1.0)
+ELLIPSE_FEATHER: 9               # Softness of the ellipse edges (pixels)
+ROUNDED_RADIUS: 0.2              # Corner radius for rounded_rect (0.0 to 0.5)
+
+# Smoothing (One-Euro Filter)
+SMOOTHING_ENABLED: true
+SMOOTHING_MIN_CUTOFF: 0.5     # Lower = less jitter (but more lag)
+SMOOTHING_BETA: 0.005        # Higher = less lag (but more jitter)
+
+# Blur/Pixelate parameters
+PIXELATE_DIVISOR: 10         # Base block size divisor
+PIXELATE_MIN_BLOCK: 4        # Minimum block size in pixels
+BLUR_DIVISOR: 10             # Base kernel size divisor
+BLUR_MIN_KERNEL: 15          # Minimum kernel size in pixels
+BLUR_STRENGTH: 1.0           # Multiplier for the adaptive blur math
+
+# --- Visualization & Tracking ---
+TEMPORAL_BUFFER_FRAMES: 0        # Number of frames to keep a face "anonymized" even if detection is lost
+DRAW_BOX: true                   # Whether to draw the bounding box outline
+DRAW_TRACK_ID: false             # Whether to show the track ID number
+DRAW_CONFIDENCE: true           # Whether to show detection confidence
+BOX_COLOR: [0, 255, 0]           # BGR color for the box
+BOX_THICKNESS: 2                 # Thickness of the box lines
+TEXT_SCALE: 0.5                  # Size of labels (image_id / score)
+TEXT_THICKNESS: 1                # Thickness of label text
+
+# --- Box Expansion (Padding) ---
+# Adds space around the raw detection box to ensure full head coverage.
+BOX_PAD: 0.15                    # Constant padding (15% of width/height)
+DYNAMIC_PADDING: true            # Adjust padding based on box size (smaller boxes get more padding)
+DYNAMIC_PAD_MIN: 0.12            # Minimum padding for very large faces
+DYNAMIC_PAD_MAX: 0.40            # Maximum padding for very small faces
+DYNAMIC_PAD_AREA_GAIN: 0.70      # Sensitivity of the dynamic adjustment
+
+# --- Tracker Configuration (ByteTrack) ---
+TRACKER:
+  track_thresh: 0.5              # Threshold for continuing a track
+  track_buffer: 30               # Frames to remember a lost track
+  match_thresh: 0.8              # IOU threshold for matching detection to track
+  aspect_ratio_thresh: 1.6       # Filter detections with extreme aspect ratios
+  min_box_area: 10               # Filter tiny detections
+  mot20: false                   # Optimization for high-density MOT20 datasets

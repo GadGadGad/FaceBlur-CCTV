@@ -1,0 +1,68 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# RF-DETR Two-Phase Training Configuration
+# ─────────────────────────────────────────────────────────────────────────────
+# Dataset & Paths
+DATASET_DIR: rf_dataset                           # Root of COCO-format dataset
+OUTPUT_DIR: outputs/rf-detr-small_head            # Where logs and checkpoints are saved
+NUM_CLASSES: 1                                    # Classes to train (head only = 1)
+MODEL_SIZE: small                                 # small / base / large
+
+# Checkpoint Loading
+# Path to pretrained weights to initialize training from.
+TUNING_CHECKPOINT: weights/pretrained_crowdhuman/head_first/checkpoint_best_total_head.pth
+
+# --- Phase 1: Freeze Backbone ---
+FREEZE_EPOCHS: 10                                 # Epochs with backbone frozen
+BATCH_SIZE_FREEZE: 4                              # Batch size for frozen phase
+LR_HEAD: 1.0e-4                                   # Learning rate for detection head
+
+# --- Phase 2: Full Fine-Tuning ---
+TOTAL_EPOCHS: 60                                  # Total epochs (Phase 1 + Phase 2)
+BATCH_SIZE_UNFREEZE: 4                            # Batch size for unfrozen phase
+LR_BACKBONE: 1.0e-5                               # Lower LR for backbone (10x lower)
+
+# Optimization Details
+WARMUP_EPOCHS: 3                                  # Linear LR warmup period
+GRAD_ACCUM_STEPS: 4                               # Effective batch size = Batch * Accum
+RESOLUTION: 640                                   # Input image resolution
+WEIGHT_DECAY: 1.0e-4
+USE_EMA: false                                    # Exponential Moving Average
+AMP: true                                         # Automatic Mixed Precision
+
+# Early Stopping
+EARLY_STOP_PATIENCE: 5                            # Stop if mAP doesn't improve for 5 epochs
+EARLY_STOP_MIN_DELTA: 0.001                       # Minimum improvement to reset patience
+
+# --- Data Augmentation ---
+AUG_CONFIG:
+  HorizontalFlip:
+    p: 0.5
+  RandomBrightnessContrast:
+    brightness_limit: 0.35
+    contrast_limit: 0.35
+    p: 0.6
+  HueSaturationValue:
+    hue_shift_limit: 20
+    sat_shift_limit: 30
+    p: 0.4
+  GaussianBlur:
+    blur_limit: [3, 7]
+    p: 0.3
+  GaussNoise:
+    var_limit: [10, 50]
+    p: 0.3
+  RandomFog:
+    fog_coef_lower: 0.05
+    fog_coef_upper: 0.25
+    p: 0.2
+  RandomGamma:
+    gamma_limit: [70, 130]
+    p: 0.3
+  OneOf:
+    transforms:
+      - Rotate:
+          limit: 15
+          p: 1.0
+      - Affine:
+          scale: [0.85, 1.15]
+          p: 1.0

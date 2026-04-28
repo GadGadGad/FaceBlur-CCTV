@@ -1,0 +1,16 @@
+# =============================================================================
+# RF-DETR INFERENCE CONFIGURATION
+# =============================================================================
+# Inherits shared anonymization settings from head_common.yaml
+BASE_CONFIG: head_common.yaml
+
+# I/O Settings
+VIDEO_PATH: marou_cam901.mp4                      # Input video file
+OUTPUT_PATH: marou_cam901_rfdetr.mp4              # Output video with anonymization
+
+# Model Settings
+MODEL_FAMILY: "rfdetr"
+MODEL_PATH: "outputs/rf-detr-small_head/checkpoint_best_regular.pth"
+MODEL_CONFIG: "" # Not used for RF-DETR
+MODEL_CHECKPOINT: "" # Not used for RF-DETR
+NUM_CLASSES: 1                                    # Must match the trained model

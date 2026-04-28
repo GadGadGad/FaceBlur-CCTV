@@ -1,0 +1,19 @@
+# ==========================================================
+#                      NO YOLO NO PARTY :'(
+# ==========================================================
+
+BASE_CONFIG: head_common.yaml
+
+VIDEO_PATH: marou_demo.mp4
+OUTPUT_PATH: marou_demo_yolo.mp4
+
+# Model Settings
+MODEL_FAMILY: "yolo"
+MODEL_PATH: "outputs/yolov11s_head/weights/best.pt"
+MODEL_CONFIG: "" # Not used for YOLO
+MODEL_CHECKPOINT: "" # Not used for YOLO
+
+PERSIST: true
+BOX_PAD: 0.25
+DYNAMIC_PAD_MIN: 0.20
+DYNAMIC_PAD_MAX: 0.45

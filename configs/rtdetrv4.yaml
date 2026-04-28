@@ -1,0 +1,52 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# RT-DETRv4 TWO-PHASE TRAINING CONFIGURATION
+# ─────────────────────────────────────────────────────────────────────────────
+# Dataset & Paths
+DATASET_DIR: rf_dataset                           # Root of COCO-format dataset
+TRAIN_IMG_FOLDER: rf_dataset/train                # Directory for training images
+TRAIN_ANN_FILE: rf_dataset/train/_annotations.coco.json
+VAL_IMG_FOLDER: rf_dataset/valid                  # Directory for validation images
+VAL_ANN_FILE: rf_dataset/valid/_annotations.coco.json
+
+# Output & Logging
+OUTPUT_DIR: outputs/rtv4_hgnetv2_s_head           # Base directory for runs
+
+# Model Architecture
+MODEL_CONFIG: rtv4_hgnetv2_s_head                 # YAML file name in RT-DETRv4/configs/rtv4/
+MODEL_SIZE: s                                     # Backbone size (s/m/l/x)
+NUM_CLASSES: 1                                    # Classes to train (head only = 1)
+IMAGE_SIZE: 640                                   # Training resolution
+
+# ── Phase 1: Backbone Frozen ──
+# Train the detection head, encoder, and decoder first.
+PHASE1_EPOCHS: 10                                 # Epochs with backbone locked
+PHASE1_LR: 0.0004                                 # Learning rate for new weights
+PHASE1_LR_BACKBONE: 0.0                           # Backbone LR remains 0
+PHASE1_BATCH_SIZE: 8                              # Batch size per GPU
+
+HGNetv2:
+  pretrained: False                               # Using custom checkpoint instead of default
+  name: 'B0'
+  return_idx: [1, 2, 3]
+  freeze_at: -1                                   # Controlled dynamically by train script
+  freeze_norm: False
+  use_lab: True
+
+# ── Phase 2: Full Fine-Tuning ──
+# Train the entire model together with a very low learning rate.
+PHASE2_EPOCHS: 50                                 # Epochs for final convergence
+PHASE2_LR: 0.0002                                 # Global model learning rate
+PHASE2_LR_BACKBONE: 0.00002                       # Backbone LR (usually 10x lower than head)
+PHASE2_BATCH_SIZE: 8
+
+# General Training Settings
+USE_AMP: true                                     # Automatic Mixed Precision
+SEED: 42                                          # For reproducibility
+
+# Pretrained Checkpoint
+# Use this to initialize Phase 1 from a specific weight file (e.g., COCO-pretrained).
+TUNING_CHECKPOINT: weights/pretrained_crowdhuman/head_first/best_stg2_head.pth
+
+# Distributed Training
+NUM_GPUS: 1                                       # Number of GPUs to use
+MASTER_PORT: 7777                                 # TCP port for torchrun

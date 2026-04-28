@@ -1,0 +1,12 @@
+BASE_CONFIG: head_common.yaml
+
+VIDEO_PATH: marou_demo.mp4
+OUTPUT_PATH: marou_demo_deimv2.mp4
+
+# Model Settings
+MODEL_FAMILY: "deimv2"
+MODEL_CONFIG: "configs/deimv2/deimv2_hgnetv2_s_head.yml"
+MODEL_CHECKPOINT: "outputs/deimv2_hgnetv2_s_head/phase2_full/best.pth"
+MODEL_PATH: "" # Not used for DEIM
+NUM_CLASSES: 1
+IMAGE_SIZE: 640
